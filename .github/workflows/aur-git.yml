@@ -1,0 +1,132 @@
+name: AUR git package
+
+# Builds the nexus-nm-git PKGBUILD (packaging/aur/nexus-nm-git/PKGBUILD) in an
+# Arch container, lints it with namcap and uploads the result. With
+# `publish` ticked it also pushes PKGBUILD and .SRCINFO to the AUR.
+#
+# Run it once to create the package, then again whenever that PKGBUILD
+# changes. The package tracks main by itself: pkgver() reads the version
+# from git, so new commits need no run here.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the package to the AUR (off: build and lint only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  aur-git:
+    name: nexus-nm-git
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm git openssh namcap sudo
+
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Build with makepkg
+        shell: bash
+        run: |
+          set -euo pipefail
+          # makepkg refuses to run as root; --syncdeps needs sudo for pacman.
+          useradd -m builder
+          echo 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
+          chmod 440 /etc/sudoers.d/builder
+
+          mkdir -p /work
+          cp packaging/aur/nexus-nm-git/PKGBUILD /work/
+          chown -R builder:builder /work
+
+          # Runs pkgver(), which rewrites pkgver in the PKGBUILD.
+          su builder -c 'cd /work && makepkg --syncdeps --noconfirm'
+          su builder -c 'cd /work && makepkg --printsrcinfo > .SRCINFO'
+
+      - name: Lint with namcap
+        shell: bash
+        working-directory: /work
+        run: |
+          # Report only: the other AUR jobs do not gate on namcap either.
+          namcap PKGBUILD || true
+          for p in ./*.pkg.tar.zst; do namcap "$p" || true; done
+          grep -E '^\s*(pkgver|pkgrel) =' .SRCINFO
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-nm-git
+          path: |
+            /work/PKGBUILD
+            /work/.SRCINFO
+          if-no-files-found: error
+
+      - name: Configure SSH for the AUR
+        if: ${{ inputs.publish }}
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$AUR_SSH_PRIVATE_KEY" ]]; then
+            echo "AUR_SSH_PRIVATE_KEY is empty." >&2
+            exit 1
+          fi
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+
+          # Accept a raw private key or a base64-encoded one; strip CRLF.
+          if grep -q "BEGIN .*PRIVATE KEY" <<< "$AUR_SSH_PRIVATE_KEY"; then
+            printf '%s\n' "$AUR_SSH_PRIVATE_KEY" | tr -d '\r' > "$HOME/.ssh/aur"
+          else
+            printf '%s' "$AUR_SSH_PRIVATE_KEY" | tr -d '\r\n' | base64 -d > "$HOME/.ssh/aur"
+          fi
+          chmod 600 "$HOME/.ssh/aur"
+
+          if ! ssh-keygen -y -f "$HOME/.ssh/aur" > /dev/null 2>&1; then
+            echo "Invalid private key in AUR_SSH_PRIVATE_KEY." >&2
+            exit 1
+          fi
+
+          ssh-keyscan -t rsa,ed25519 aur.archlinux.org >> "$HOME/.ssh/known_hosts"
+          # In a container job $HOME is /github/home, but ssh takes ~ from
+          # the passwd entry (/root): name every file by its full path.
+          cat > "$HOME/.ssh/config" << EOF
+          Host aur.archlinux.org
+            User aur
+            IdentityFile $HOME/.ssh/aur
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile $HOME/.ssh/known_hosts
+          EOF
+          echo "GIT_SSH_COMMAND=ssh -F $HOME/.ssh/config" >> "$GITHUB_ENV"
+
+      - name: Push to the AUR
+        if: ${{ inputs.publish }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory '*'
+          git clone ssh://aur@aur.archlinux.org/nexus-nm-git.git /aur
+          cd /aur
+          cp /work/PKGBUILD /work/.SRCINFO .
+          ver=$(sed -n 's/^\s*pkgver = //p' .SRCINFO)
+          rel=$(sed -n 's/^\s*pkgrel = //p' .SRCINFO)
+          git config user.name "CPT Dawn"
+          git config user.email "ping@cptdawn.dev"
+          git add PKGBUILD .SRCINFO
+          if git diff --cached --quiet; then
+            echo "nexus-nm-git: nothing to update"
+          else
+            if git rev-parse --verify -q HEAD > /dev/null; then
+              msg="nexus-nm-git: update to $ver-$rel"
+            else
+              msg="nexus-nm-git: initial import"
+            fi
+            git commit -m "$msg"
+            git push origin HEAD:master
+          fi
