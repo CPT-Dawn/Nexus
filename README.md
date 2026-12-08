@@ -44,6 +44,12 @@ paru -S nexus-nm-bin
 paru -S nexus-nm
 ```
 
+**AUR, latest main**
+
+```sh
+paru -S nexus-nm-git   # built from the newest commit on main
+```
+
 **From source** (needs Rust 1.90 or newer)
 
 ```sh

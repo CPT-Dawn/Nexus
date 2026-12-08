@@ -24,9 +24,10 @@ Optional, each switched on when present:
 ```sh
 paru -S nexus-nm-bin   # prebuilt, x86_64 and aarch64
 paru -S nexus-nm       # built from source
+paru -S nexus-nm-git   # built from the latest commit on main
 ```
 
-Both install the `nexus` binary, the systemd user units, shell completions for bash, zsh and fish, and the man pages. `nexus.socket` is enabled for every user, so the Daemon starts on demand from your next login. To start it now:
+All three install the `nexus` binary, the systemd user units, shell completions for bash, zsh and fish, and the man pages. `nexus.socket` is enabled for every user, so the Daemon starts on demand from your next login. To start it now:
 
 ```sh
 systemctl --user enable --now nexus.socket

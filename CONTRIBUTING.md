@@ -68,3 +68,5 @@ ffmpeg -i assets/demo.mp4 -vf "fps=25,scale='min(2560,iw)':-1:flags=lanczos,spli
 ## Releases
 
 A maintainer tags `v2.x.y` with a signed tag. [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the x86_64 and aarch64 tarballs, publishes the GitHub Release and updates the `nexus-nm` and `nexus-nm-bin` AUR packages. Add the release's entry to [CHANGELOG.md](CHANGELOG.md) before tagging.
+
+The `nexus-nm-git` AUR package follows main on its own. Run [`.github/workflows/aur-git.yml`](.github/workflows/aur-git.yml) by hand (with `publish` ticked) once to create it, and again whenever `packaging/aur/nexus-nm-git/PKGBUILD` changes.
