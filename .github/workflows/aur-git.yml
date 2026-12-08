@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Push the package to the AUR (off: build and lint only)
+        description: Push the package to the AUR (leave off to build and lint only)
         type: boolean
         default: false
 
