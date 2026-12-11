@@ -21,7 +21,7 @@ path = "src/lib.rs"
 crossterm = "0.29"
 clap = { version = "4", features = ["derive", "string"] }
 clap_complete = "4"
-clap_mangen = "0.2"
+clap_mangen = "0.3"
 listenfd = "1"
 nexus-ipc.workspace = true
 futures-util = { version = "0.3", default-features = false }
