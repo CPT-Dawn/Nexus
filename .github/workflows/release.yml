@@ -27,7 +27,7 @@ jobs:
           - arch: aarch64
             runner: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Check the tag matches the crate version
@@ -105,7 +105,7 @@ jobs:
       - name: Install tools
         run: pacman -Syu --noconfirm git openssh curl
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 

@@ -28,7 +28,7 @@ jobs:
       - name: Install tools
         run: pacman -Syu --noconfirm git openssh namcap sudo
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
