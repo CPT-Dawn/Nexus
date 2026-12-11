@@ -103,6 +103,7 @@ async fn serve() -> std::io::Result<()> {
             backend.status().await.ok(),
             backend.tethers().await.ok(),
             backend.vpn_list().await.ok(),
+            backend.ethernet_list().await.ok(),
         )
     })
     .await
@@ -400,6 +401,15 @@ async fn hotspot_tick(on: bool, every: std::time::Duration) {
     }
 }
 
+/// The Backend's first answers, read before listening.
+type Baseline = (
+    Option<WifiList>,
+    Option<Status>,
+    Option<Tethers>,
+    Option<VpnList>,
+    Option<EthernetList>,
+);
+
 /// How long startup waits for the Backend's first answers before listening.
 const BASELINE_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 
@@ -450,12 +460,7 @@ async fn watch_backend<B: Backend>(
     events: broadcast::Sender<Event>,
     live: Arc<Live>,
     notifier: notify::Notifier,
-    (wifi, status, tethers, vpns): (
-        Option<WifiList>,
-        Option<Status>,
-        Option<Tethers>,
-        Option<VpnList>,
-    ),
+    (wifi, status, tethers, vpns, ethernet): Baseline,
 ) {
     let portal = status
         .as_ref()
@@ -473,8 +478,7 @@ async fn watch_backend<B: Backend>(
         status,
         wifi,
         tethers,
-        // What a Front end reads on connecting; only changes from it are pushed.
-        ethernet: backend.ethernet_list().await.ok(),
+        ethernet,
         hotspot,
         portal,
         vpns,

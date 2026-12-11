@@ -1,0 +1,33 @@
+---
+source: crates/nexus/tests/s2_tui.rs
+assertion_line: 445
+expression: ask
+---
+ Nexus  Overview  Wi-Fi  Ethernet  VPN  Hotspot  Settings                             ● Unavailable
+╭ Set up NetworkManager ───────────────────────────────────────────────────────────────────────────╮
+│ ● NetworkManager is not running                                                                  │
+│ Nexus manages networks through NetworkManager and it is not answering on the system bus,         │
+│ although it is installed.                                                                        │
+│                                                                                                  │
+│ ● systemd-networkd is also managing your network                                                 │
+│ ● Wi-Fi is switched off in software                                                              │
+│                                                                                                  │
+│ Switch off w╭ Run the fix? ────────────────────────────────────────────────────────╮n order.     │
+│   $ sudo sys│ NetworkManager is not running                                        │             │
+│   $ sudo sys│                                                                      │             │
+│             │ These commands will run:                                             │             │
+│ Press f to r│   $ sudo systemctl disable --now systemd-networkd.service            │             │
+│             │   $ sudo systemctl enable --now NetworkManager.service               │             │
+│             │                                                                      │             │
+│             │ They run as administrator: your system will ask for your password.   │             │
+│             │ y run them   n cancel                                                │             │
+│             ╰──────────────────────────────────────────────────────────────────────╯             │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+ y run  n cancel
