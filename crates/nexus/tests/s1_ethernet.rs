@@ -165,19 +165,21 @@ fn several_ports_need_a_name() {
 
 #[test]
 fn a_cable_pulled_or_plugged_is_pushed_to_subscribers() {
-    let (world, eth) = world();
+    let world = World::start(NEXUS);
     let mut ev = world.wire();
     ev.subscribe();
-    world.nm.set_carrier(eth, false);
-    let e = ev.next_event("ethernet_changed");
-    assert_eq!(e["ethernet"]["ports"][0]["state"], "unplugged", "{e}");
-    world.nm.set_carrier(eth, true);
-    loop {
+    // Subscribed before the port appears, so its arrival is pushed too: once
+    // that lands, the Daemon has seen the cable in and only then is it pulled.
+    let eth = world.nm.add_ethernet_device("enp3s0");
+    let state = |ev: &mut nexus_testkit::Wire| {
         let e = ev.next_event("ethernet_changed");
-        if e["ethernet"]["ports"][0]["state"] == "disconnected" {
-            break;
-        }
-    }
+        e["ethernet"]["ports"][0]["state"].clone()
+    };
+    while state(&mut ev) != "disconnected" {}
+    world.nm.set_carrier(eth, false);
+    assert_eq!(state(&mut ev), "unplugged");
+    world.nm.set_carrier(eth, true);
+    while state(&mut ev) != "disconnected" {}
 }
 
 // ---- wired 802.1X -----------------------------------------------------------
