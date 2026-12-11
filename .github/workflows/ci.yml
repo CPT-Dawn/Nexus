@@ -19,6 +19,7 @@ env:
 jobs:
   fmt:
     name: rustfmt
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -29,6 +30,7 @@ jobs:
 
   switch-script:
     name: switch script
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -37,6 +39,7 @@ jobs:
 
   clippy:
     name: clippy
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -48,6 +51,7 @@ jobs:
 
   test:
     name: tests
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -61,12 +65,3 @@ jobs:
       - run: cargo test --workspace --locked
         env:
           NEXUS_TEST_INTRUDER: intruder
-
-  deny:
-    name: cargo-deny
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          command: check

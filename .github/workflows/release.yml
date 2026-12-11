@@ -16,6 +16,7 @@ env:
 jobs:
   build:
     name: build ${{ matrix.arch }}
+    timeout-minutes: 30
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: true
@@ -68,6 +69,7 @@ jobs:
   release:
     name: GitHub Release
     needs: build
+    timeout-minutes: 30
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -96,6 +98,7 @@ jobs:
     needs: release
     # Prerelease tags never reach the AUR.
     if: ${{ !contains(github.ref_name, '-') }}
+    timeout-minutes: 30
     runs-on: ubuntu-24.04
     container: archlinux:base-devel
     steps:

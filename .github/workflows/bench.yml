@@ -30,6 +30,7 @@ env:
 jobs:
   bench:
     name: budgets
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
