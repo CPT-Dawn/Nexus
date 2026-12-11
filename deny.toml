@@ -5,6 +5,8 @@
 all-features = true
 
 [advisories]
+# A yanked crate fails too: it is how a broken release gets noticed.
+yanked = "deny"
 # Every RustSec advisory fails the build unless ignored here with a reason.
 ignore = []
 

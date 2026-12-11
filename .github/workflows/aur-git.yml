@@ -21,6 +21,7 @@ permissions:
 jobs:
   aur-git:
     name: nexus-nm-git
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     container: archlinux:base-devel
     steps:
