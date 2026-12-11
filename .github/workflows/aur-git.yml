@@ -58,7 +58,7 @@ jobs:
           for p in ./*.pkg.tar.zst; do namcap "$p" || true; done
           grep -E '^\s*(pkgver|pkgrel) =' .SRCINFO
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nexus-nm-git
           path: |
