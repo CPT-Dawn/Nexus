@@ -28,7 +28,7 @@ jobs:
       - name: Install tools
         run: pacman -Syu --noconfirm git openssh namcap sudo
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -58,7 +58,7 @@ jobs:
           for p in ./*.pkg.tar.zst; do namcap "$p" || true; done
           grep -E '^\s*(pkgver|pkgrel) =' .SRCINFO
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nexus-nm-git
           path: |
