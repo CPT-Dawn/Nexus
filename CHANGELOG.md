@@ -4,6 +4,10 @@ Notable changes to Nexus. Versions follow [Semantic Versioning](https://semver.o
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-18
+
+- Security: serde_json and curve25519-dalek move to releases without their open RustSec advisories (RUSTSEC-2026-0649, -0650, -0659 and -0620).
+- Release tarballs carry a build provenance attestation, which `gh attestation verify` checks.
 - Docs: a new README, the reference moved into [docs/](docs/README.md), a recorded demo and a logo.
 
 ## [2.0.0] - 2026-11-10
@@ -28,7 +32,8 @@ A from-scratch rewrite. Nexus is now an unprivileged user Daemon over NetworkMan
 
 - First release.
 
-[Unreleased]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/CPT-Dawn/Nexus/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/CPT-Dawn/Nexus/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/CPT-Dawn/Nexus/releases/tag/v1.0.0
