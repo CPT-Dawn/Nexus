@@ -4,6 +4,10 @@ Notable changes to Nexus. Versions follow [Semantic Versioning](https://semver.o
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-31
+
+- Security: zbus moves to 6.11.1, so a single D-Bus message can no longer cut Nexus off from the bus or use up its memory (RUSTSEC-2026-0740).
+
 ## [2.0.2] - 2026-12-28
 
 - Security: zbus moves to 6.9.0, so a D-Bus message with an unknown header field can no longer cut Nexus off from the bus (RUSTSEC-2026-0724).
@@ -36,7 +40,8 @@ A from-scratch rewrite. Nexus is now an unprivileged user Daemon over NetworkMan
 
 - First release.
 
-[Unreleased]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.3...HEAD
+[2.0.3]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/CPT-Dawn/Nexus/compare/v1.0.1...v2.0.0
