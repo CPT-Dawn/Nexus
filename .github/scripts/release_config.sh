@@ -32,12 +32,23 @@ automatic_section() { # VERSION FIXES
 prepared_section() { # VERSION UNRELEASED UPDATES
   echo "## [$1] - $(date -u +%F)"
   echo
-  if [ -s "$2" ]; then cat "$2"; else echo "- Dependencies: $(cat "$3")."; fi
+  if [ -s "$2" ]; then
+    cat "$2"
+  elif [ -s "$3" ]; then
+    echo "- Dependencies: $(cat "$3")."
+  else
+    echo "- A maintenance release: changes to the code only."
+  fi
 }
 
+# Unreleased is compared with the newest version, which isn't NEW when main has
+# a later one that waits for its release.
 link_changelog() { # FILE NEW PREVIOUS
-  local url=https://github.com/CPT-Dawn/Nexus/compare
-  sed -i "s|^\[Unreleased\]: .*|[Unreleased]: $url/v$2...HEAD\n[$2]: $url/v$3...v$2|" "$1"
+  local url=https://github.com/CPT-Dawn/Nexus/compare newest
+  newest=$(sed -n 's|^\[Unreleased\]: .*/v\(.*\)\.\.\.HEAD$|\1|p' "$1")
+  sed -i "s|^\[$3\]: .*|[$2]: $url/v$3...v$2\n&|" "$1"
+  if older "$2" "$newest" && grep -qF "## [$newest]" "$1"; then return; fi
+  sed -i "s|^\[Unreleased\]: .*|[Unreleased]: $url/v$2...HEAD|" "$1"
 }
 
 KEEP_UNRELEASED=yes
