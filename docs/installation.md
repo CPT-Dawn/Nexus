@@ -36,7 +36,7 @@ nexus status
 
 ## From source
 
-Needs Rust 1.90 or newer.
+Needs Rust 1.95 or newer.
 
 1. Build and install the binary:
 
