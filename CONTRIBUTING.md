@@ -67,6 +67,26 @@ ffmpeg -i assets/demo.mp4 -vf "fps=25,scale='min(2560,iw)':-1:flags=lanczos,spli
 
 ## Releases
 
-A maintainer tags `v2.x.y` with a signed tag. [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the x86_64 and aarch64 tarballs, publishes the GitHub Release and updates the `nexus-nm` and `nexus-nm-bin` AUR packages. Add the release's entry to [CHANGELOG.md](CHANGELOG.md) before tagging.
+A maintainer tags `v2.x.y` with a signed tag. [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the x86_64 and aarch64 tarballs, installs and starts both packages on a clean Arch system, then publishes the GitHub Release and updates the `nexus-nm` and `nexus-nm-bin` AUR packages.
+
+[`release-pr.yml`](.github/workflows/release-pr.yml) keeps a pull request open with the next version and its [CHANGELOG.md](CHANGELOG.md) entry. To release, merge it and push the tag as it says. What you write under Unreleased becomes the entry.
+
+### Automatic security releases
+
+[`security-release.yml`](.github/workflows/security-release.yml) releases a security fix without waiting for a maintainer. It runs after every audit of `main`, daily at least:
+
+1. It audits the last release, as shipped. Only RustSec vulnerabilities in crates the packages contain count, and `deny.toml` can ignore one with a reason.
+2. If `main` already has the fixed versions, it takes the last release, changes those crates in `Cargo.lock` to what `main` uses, and bumps the patch version. Nothing else that is unreleased on `main` goes in.
+3. That exact commit has to pass the tests, and its packages have to install and start on a clean Arch system.
+4. Then it tags the commit, publishes it like any other release, merges the tag back into `main`, and opens an issue that says what shipped.
+
+It stands back and opens an issue when the fix needs more than `Cargo.lock`, when `main` holds a version that isn't tagged yet, or after three automatic releases in a week.
+
+```sh
+gh workflow disable security-release.yml                     # stop it (enable turns it back on)
+gh workflow run security-release.yml -f undo=v2.0.3          # ship that version again as the newest
+```
+
+An undo also pauses automatic releases until the next signed one. Pin or ignore the bad update on `main` before that.
 
 The `nexus-nm-git` AUR package follows main on its own. Run [`.github/workflows/aur-git.yml`](.github/workflows/aur-git.yml) by hand (with `publish` ticked) once to create it, and again whenever `packaging/aur/nexus-nm-git/PKGBUILD` changes.
