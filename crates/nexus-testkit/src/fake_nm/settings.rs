@@ -154,6 +154,16 @@ pub(super) enum SettingsError {
 pub(super) struct Profile(pub(super) Shared, pub(super) usize);
 
 impl Profile {
+    /// What NetworkManager's bus library answers for an object that is gone.
+    /// Deleting a Profile empties its slot a moment before its object leaves
+    /// the bus, and a client can still call it in between.
+    fn gone(&self) -> zbus::fdo::Error {
+        zbus::fdo::Error::UnknownMethod(format!(
+            "Object does not exist at path \"{}\"",
+            profile_path(self.1)
+        ))
+    }
+
     /// Replaces what the Profile holds with what a client wrote.
     fn store(&self, settings: SettingsDict) {
         let auto = flag(&settings, "connection", "autoconnect");
@@ -197,14 +207,14 @@ impl Profile {
         m.profiles[self.1].as_ref().is_some_and(|p| !p.persisted)
     }
 
-    fn get_settings(&self) -> HashMap<String, HashMap<String, OwnedVariant>> {
+    fn get_settings(&self) -> zbus::fdo::Result<HashMap<String, HashMap<String, OwnedVariant>>> {
         let m = self.0.lock().unwrap();
-        let p = m.profiles[self.1].as_ref().expect("served profile exists");
+        let p = m.profiles[self.1].as_ref().ok_or_else(|| self.gone())?;
         if let Some(vpn) = &p.vpn {
-            return vpn_visible(&vpn.settings);
+            return Ok(vpn_visible(&vpn.settings));
         }
         if let Some(h) = &p.hotspot {
-            return hotspot::visible(&h.settings);
+            return Ok(hotspot::visible(&h.settings));
         }
         let v = |v: Variant<'_>| OwnedVariant::try_from(v).expect("plain value");
         let mut connection = HashMap::new();
@@ -224,10 +234,10 @@ impl Profile {
             let mut bluetooth = HashMap::new();
             bluetooth.insert("bdaddr".to_owned(), v(Variant::from(addr.clone())));
             bluetooth.insert("type".to_owned(), v(Variant::from("panu")));
-            return HashMap::from([
+            return Ok(HashMap::from([
                 ("connection".to_owned(), connection),
                 ("bluetooth".to_owned(), bluetooth),
-            ]);
+            ]));
         }
         let mut wireless = HashMap::new();
         wireless.insert("ssid".to_owned(), v(Variant::from(p.ssid.clone())));
@@ -258,7 +268,7 @@ impl Profile {
                 .or_default()
                 .insert("key-mgmt".to_owned(), v(Variant::from(key_mgmt.clone())));
         }
-        all
+        Ok(all)
     }
 
     /// The stored secret of a setting. Refused while
@@ -275,7 +285,9 @@ impl Profile {
             ));
         }
         m.secret_reads += 1;
-        let p = m.profiles[self.1].as_ref().expect("served profile exists");
+        let p = m.profiles[self.1]
+            .as_ref()
+            .ok_or_else(|| SettingsError::ZBus(self.gone().into()))?;
         if let Some(vpn) = &p.vpn {
             return Ok(vpn_secrets(&vpn.settings, setting));
         }
@@ -409,4 +421,60 @@ impl Profile {
 
     #[zbus(signal)]
     async fn removed(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{FakeNm, profile_path};
+    use crate::bus::Bus;
+
+    /// A panic in a call would leave the fake answering nobody, and every
+    /// client waiting.
+    #[test]
+    fn a_call_to_a_profile_being_deleted_fails_and_the_next_call_is_answered() {
+        let dir = tempfile::tempdir().unwrap();
+        let bus = Bus::start(dir.path(), "system-bus");
+        let nm = FakeNm::start(&bus.address);
+        nm.add_ethernet_profile("uuid", "Office", "enp3s0");
+        // Where `Delete` is once the Profile is gone and its object is not.
+        nm.model.lock().unwrap().profiles[0] = None;
+
+        let call = |path: &str, interface: &str, method: &str, args: Option<&str>| {
+            nm.rt.block_on(async {
+                let conn = zbus::connection::Builder::address(bus.address.as_str())
+                    .build()
+                    .await
+                    .unwrap();
+                let name = "org.freedesktop.NetworkManager";
+                let interface = format!("{name}.{interface}");
+                let reply = async {
+                    match args {
+                        Some(a) => {
+                            conn.call_method(Some(name), path, Some(&*interface), method, &(a,))
+                                .await
+                        }
+                        None => {
+                            conn.call_method(Some(name), path, Some(&*interface), method, &())
+                                .await
+                        }
+                    }
+                };
+                tokio::time::timeout(crate::PATIENCE, reply)
+                    .await
+                    .expect("the fake answers")
+            })
+        };
+        let gone = profile_path(0);
+        for (method, args) in [("GetSettings", None), ("GetSecrets", Some("802-1x"))] {
+            let refused = call(&gone, "Settings.Connection", method, args);
+            assert!(refused.is_err(), "{method}: {refused:?}");
+        }
+        let list = call(
+            "/org/freedesktop/NetworkManager/Settings",
+            "Settings",
+            "ListConnections",
+            None,
+        );
+        assert!(list.is_ok(), "{list:?}");
+    }
 }
