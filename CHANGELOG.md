@@ -4,6 +4,10 @@ Notable changes to Nexus. Versions follow [Semantic Versioning](https://semver.o
 
 ## [Unreleased]
 
+## [2.0.5] - 2027-01-01
+
+- Dependencies: serde_json 1.0.158, tokio 1.55.1.
+
 ## [2.0.4] - 2027-01-01
 
 - Security: zbus moves to 6.12.0 (RUSTSEC-2026-0752: A deadlock can stop a D-Bus service from answering calls).
@@ -46,7 +50,8 @@ A from-scratch rewrite. Nexus is now an unprivileged user Daemon over NetworkMan
 
 - First release.
 
-[Unreleased]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.4...HEAD
+[Unreleased]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.5...HEAD
+[2.0.5]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/CPT-Dawn/Nexus/compare/v2.0.1...v2.0.2
