@@ -14,6 +14,10 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Releases
+
+- Release: nothing to do. `security-release.yml` releases security fixes the same day and everything else weekly, and merging the release PR (`release-pr.yml` keeps it current) releases that day. A major version waits for the owner to merge that PR: never merge it for them. Never bump the version on `main` yourself: an untagged version there is released at once. CONTRIBUTING.md, Releases, has the undo, the dry run and the way to release by hand. A change to `PROTOCOL` or `SUPPORTED` in `nexus-ipc` makes the next version a major one. AUR `nexus-nm-git` is separate: run `aur-git.yml` (`publish=true`) only when `packaging/aur/nexus-nm-git/PKGBUILD` changes.
+
 <!-- gantry:begin: gantry init writes this section; edit outside it -->
 ## Gantry
 
