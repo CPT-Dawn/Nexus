@@ -4,7 +4,7 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome; for an
 
 ## Setup
 
-Needs Rust 1.90 or newer and `dbus-daemon` (the tests run a private one). `socat` and `systemd-socket-activate` are optional: the tests that need them skip with a message.
+Needs Rust 1.95 or newer and `dbus-daemon` (the tests run a private one). `socat` and `systemd-socket-activate` are optional: the tests that need them skip with a message.
 
 ```sh
 git clone https://github.com/CPT-Dawn/Nexus && cd Nexus

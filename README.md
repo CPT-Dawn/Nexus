@@ -50,7 +50,7 @@ paru -S nexus-nm
 paru -S nexus-nm-git   # built from the newest commit on main
 ```
 
-**From source** (needs Rust 1.90 or newer)
+**From source** (needs Rust 1.95 or newer)
 
 ```sh
 cargo install --locked --git https://github.com/CPT-Dawn/Nexus nexus
