@@ -5,6 +5,10 @@
 APP=Nexus
 SHIPPED_CRATE=crates/nexus/Cargo.toml
 BUILD_WORKFLOW=release.yml
+# The AUR packages a release updates. nexus-nm-git follows main by itself.
+AUR_PACKAGES=(nexus-nm nexus-nm-bin)
+# What bring_back.sh runs before it merges: every check that main requires.
+REQUIRED_WORKFLOWS=(ci.yml bench.yml deny.yml)
 VERSIONED_DOCS=()
 # Changes to these never reach a package.
 UNSHIPPED=(.github docs demo assets rig scripts '*.md' 'crates/*/tests' crates/nexus-testkit deny.toml)
@@ -24,7 +28,7 @@ automatic_section() { # VERSION FIXES
   echo "- Released automatically: nothing else changed since the last release."
 }
 
-# The section of a prepared release: what Unreleased says, else the updates.
+# The section of an ordinary release: what Unreleased says, else the updates.
 prepared_section() { # VERSION UNRELEASED UPDATES
   echo "## [$1] - $(date -u +%F)"
   echo
@@ -38,8 +42,13 @@ link_changelog() { # FILE NEW PREVIOUS
 
 KEEP_UNRELEASED=yes
 
-sign_steps() { # VERSION
-  echo "git fetch origin"
-  echo "git tag -s v$1 -m \"Nexus $1\" origin/main"
-  echo "git push origin v$1"
+# What makes a release a major one besides a breaking commit: returns 0 for yes
+# and 1 for no, and anything else stops the release. BASE is the last release,
+# HEAD is main. Here it is another wire protocol version: docs/ipc.md bumps it
+# only for a breaking change, and other programs speak it.
+also_major() { # BASE
+  local file=crates/nexus-ipc/src/lib.rs line='^pub const (PROTOCOL|SUPPORTED): ' old new
+  old=$(git show "$1:$file" | grep -E "$line") || return 2
+  new=$(git show "HEAD:$file" | grep -E "$line") || return 2
+  [ "$old" != "$new" ]
 }
